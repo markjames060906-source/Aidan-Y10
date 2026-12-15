@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Learning Dashboard</title>
+<style>
+:root{--bg:#f6fbf7;--g1:#e3f5e6;--g2:#d3eedb;--tx:#1d2b22;--mu:#5b6b61;--ac:#2f7d4f;--bd:#bfdcc7;--card:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#121a15;--g1:#1b2a21;--g2:#223629;--tx:#e6f0e9;--mu:#9bb0a2;--ac:#6cc68f;--bd:#2f4136;--card:#16211a}}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:860px;margin:auto;padding:16px}
+h1{font-size:1.5rem;margin-bottom:4px}
+.mu{color:var(--mu);font-size:.9rem}
+#subjects{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:16px}
+.sub{border:1px solid var(--bd);border-radius:14px;padding:14px}
+.sub:nth-child(odd){background:var(--g1)}
+.sub:nth-child(even){background:var(--g2)}
+.sub h2{font-size:1.1rem;margin:0 0 6px}
+.chip{display:inline-block;font-size:.8rem;border:1px solid var(--bd);border-radius:99px;padding:1px 10px;background:var(--card);margin-bottom:8px}
+.topic{display:block;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 10px;margin:6px 0;color:var(--tx);text-decoration:none}
+.topic:hover{border-color:var(--ac)}
+.bar{height:6px;border-radius:3px;background:var(--bd);margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%}
+</style></head>
+<body><main>
+<h1>My Learning Dashboard</h1>
+<p class="mu">Pick a subject, then a topic. Each topic page has its own quizzes and keeps your progress.</p>
+<div id="subjects"></div>
+<script>
+/* HOW THIS PAGE WORKS (plain English)
+   Each subject below is one card on the dashboard.
+   n = subject name, b = exam board (change this words when you know it),
+   t = the list of topic pages, each with n = name and u = its web address.
+   Each topic page lives in its own GitHub repository, so u is its full web address.
+   k and c are optional: k = the name the topic page saves its scores under,
+   c = how many quizzes that topic has, so a progress bar can be drawn here. */
+const SUBJECTS=[
+{n:"Maths",b:"Edexcel",t:[{n:"Algebra catch-up",u:"https://markjames060906-source.github.io/Algebra12/"}]},
+{n:"English",b:"Eduqas",t:[]},
+{n:"Biology",b:"AQA",t:[{n:"B3 Infection and Response – knowledge checks",u:"https://markjames060906-source.github.io/Biology-B3/",k:"b3kc",c:16}]},
+{n:"Chemistry",b:"AQA",t:[]},
+{n:"Physics",b:"AQA",t:[]},
+{n:"Geography",b:"Edexcel",t:[]},
+{n:"Business Studies",b:"Edexcel",t:[]},
+{n:"Astronomy",b:"Edexcel",t:[]}
+];
+
+// Reads a topic page's saved scores. This only works when the pages sit on the same
+// website address; try/catch means a blocked or missing save just shows no bar.
+function prog(k,c){
+ try{
+  const p=JSON.parse(localStorage.getItem(k)||"{}"),v=Object.values(p);
+  if(!v.length)return"";
+  const avg=Math.round(v.reduce((a,b)=>a+b,0)/c);
+  return `<div class="mu">${v.length} of ${c} quizzes tried</div><div class="bar"><i style="width:${avg}%;background:hsl(${avg*1.2} 60% 45%)"></i></div>`;
+ }catch(e){return""}
+}
+
+document.getElementById("subjects").innerHTML=SUBJECTS.map(s=>
+ `<section class="sub"><h2>${s.n}</h2><span class="chip">${s.b}</span>`+
+ (s.t.length?s.t.map(t=>`<a class="topic" href="${t.u}">${t.n}${t.k?prog(t.k,t.c):""}</a>`).join(""):`<p class="mu">Topics coming soon.</p>`)+
+ `</section>`).join("");
+</script>
+</main></body></html>
